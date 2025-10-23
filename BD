@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club IMPEC TRESORERIE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            max-width: 200px;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .search-bar {
+            margin-bottom: 30px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stat-box h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .stat-box .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-deposit {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .btn-withdrawal {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .required::after {
+            content: " *";
+            color: red;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .stat-box .value {
+                font-size: 22px;
+            }
+
+            .btn {
+                padding: 15px;
+                font-size: 16px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-container">
+            <img src="data:image/jpeg;base64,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"  alt="Club IMPEC"  class="logo" id="clubLogo">
+		
+			<p style="margin-top: 10px; color: #666; font-size: 12px;"><br><centrer><h1>IMPEC Treasury</br></h1></conter></br></p>
+			<p style="margin-top: 10px; color: #666; font-size: 12px;"><br>Système de gestion de la trésorerie du club IMPEC</br></p>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Rechercher ..." onkeypress="if(event.key==='Enter') searchTransactions()">
+        </div>
+
+        <div id="messageContainer"></div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <h3>RETRAITS</h3>
+                <div class="value" id="totalWithdrawals">0 FCFA</div>
+            </div>
+            <div class="stat-box">
+                <h3>SOLDE</h3>
+                <div class="value" id="balance">0 FCFA</div>
+            </div>
+            <div class="stat-box">
+                <h3>NOMBRE DE MEMBRES</h3>
+                <div class="value" id="memberCount">0</div>
+            </div>
+        </div>
+
+        <div class="buttons-container">
+            <button class="btn btn-deposit" onclick="openDepositModal()">💰 DÉPÔT</button>
+            <button class="btn btn-withdrawal" onclick="openWithdrawalModal()">💸 RETRAIT</button>
+        </div>
+
+        <h2>LISTE DES 5 DERNIÈRES TRANSACTIONS</h2>
+        <div class="table-container" id="transactionsTable">
+            <div class="loading">Chargement des données...</div>
+        </div>
+
+        <div class="table-container" id="searchResults" style="display: none;">
+            <h2>🔍 RÉSULTATS DE RECHERCHE</h2>
+            <div id="searchResultsContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal Dépôt -->
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDepositModal()">&times;</span>
+            <h2>💰 Nouveau Dépôt</h2>
+            <form id="depositForm" onsubmit="submitDeposit(event)">
+                <div class="form-group">
+                    <label class="required">Nom du contribuable</label>
+                    <input type="text" id="depositName" required>
+                </div>
+                <div class="form-group">
+                    <label>Numéro de téléphone</label>
+                    <input type="tel" id="depositPhone">
+                </div>
+                <div class="form-group">
+                    <label>Niveau</label>
+                    <select id="depositLevel">
+                        <option value="">Sélectionner...</option>
+                        <option value="1">Niveau 1</option>
+                        <option value="2">Niveau 2</option>
+                        <option value="3">Niveau 3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Motif du dépôt</label>
+                    <select id="depositReason">
+                        <option value="">Sélectionner...</option>
+                        <option value="Frais d'adhésion">Frais d'adhésion</option>
+                        <option value="Frais de projet">Frais de projet</option>
+                        <option value="Financement extérieur">Financement extérieur</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="required">Montant (FCFA)</label>
+                    <input type="number" id="depositAmount" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Commentaire</label>
+                    <textarea id="depositComment" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-deposit" style="width: 100%;">Confirmer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Retrait -->
+    <div id="withdrawalModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeWithdrawalModal()">&times;</span>
+            <h2>💸 Nouveau Retrait</h2>
+            <form id="withdrawalForm" onsubmit="submitWithdrawal(event)">
+                <div class="form-group">
+                    <label class="required">Motif du retrait</label>
+                    <input type="text" id="withdrawalReason" required>
+                </div>
+                <div class="form-group">
+                    <label class="required">Montant (FCFA)</label>
+                    <input type="number" id="withdrawalAmount" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Commentaire</label>
+                    <textarea id="withdrawalComment" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-withdrawal" style="width: 100%;">Confirmer</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwg6d9ZO2uA3RS236hvC9wZcu3AtUOiliwEJUbktLclp0lfyTZZl57xnX-KIAtgEA3X/exec';
+        const PASSWORD = 'IMPEC2025';
+
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        function loadData() {
+            fetch(`${SCRIPT_URL}?action=getData`)
+                .then(res => res.json())
+                .then(data => {
+                    updateStats(data.stats);
+                    displayTransactions(data.lastTransactions);
+                })
+                .catch(err => {
+                    showMessage('Erreur de chargement des données', 'error');
+                });
+        }
+
+        function updateStats(stats) {
+            document.getElementById('totalWithdrawals').textContent = formatCurrency(stats.totalWithdrawals);
+            document.getElementById('balance').textContent = formatCurrency(stats.balance);
+            document.getElementById('memberCount').textContent = stats.memberCount;
+        }
+
+        function displayTransactions(transactions) {
+            const container = document.getElementById('transactionsTable');
+            if (transactions.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px;">Aucune transaction</p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>Nom</th><th>Téléphone</th><th>Niveau</th><th>Motif</th><th>Montant</th><th>Type</th><th>Commentaire</th></tr></thead><tbody>';
+            
+            transactions.forEach(t => {
+                html += `<tr>
+                    <td>${t.nom || '-'}</td>
+                    <td>${t.telephone || '-'}</td>
+                    <td>${t.niveau || '-'}</td>
+                    <td>${t.motif || '-'}</td>
+                    <td>${formatCurrency(t.montant)}</td>
+                    <td>${t.type}</td>
+                    <td>${t.commentaire || '-'}</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function formatCurrency(amount) {
+            return `${Number(amount).toLocaleString('fr-FR')} FCFA`;
+        }
+
+        function openDepositModal() {
+            document.getElementById('depositModal').style.display = 'block';
+        }
+
+        function closeDepositModal() {
+            document.getElementById('depositModal').style.display = 'none';
+            document.getElementById('depositForm').reset();
+        }
+
+        function openWithdrawalModal() {
+            document.getElementById('withdrawalModal').style.display = 'block';
+        }
+
+        function closeWithdrawalModal() {
+            document.getElementById('withdrawalModal').style.display = 'none';
+            document.getElementById('withdrawalForm').reset();
+        }
+
+        function submitDeposit(e) {
+            e.preventDefault();
+            
+            const password = prompt('Entrez le mot de passe de confirmation:');
+            if (password !== PASSWORD) {
+                showMessage('Mot de passe incorrect', 'error');
+                return;
+            }
+
+            const data = {
+                action: 'addDeposit',
+                nom: document.getElementById('depositName').value,
+                telephone: document.getElementById('depositPhone').value,
+                niveau: document.getElementById('depositLevel').value,
+                motif: document.getElementById('depositReason').value,
+                montant: document.getElementById('depositAmount').value,
+                commentaire: document.getElementById('depositComment').value
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage('Dépôt réussi!', 'success');
+                    closeDepositModal();
+                    loadData();
+                } else {
+                    showMessage("Erreur d'enregistrement", 'error');
+                }
+            })
+            .catch(() => {
+                showMessage("Erreur d'enregistrement", 'error');
+            });
+        }
+
+        function submitWithdrawal(e) {
+            e.preventDefault();
+            
+            const password = prompt('Entrez le mot de passe de confirmation:');
+            if (password !== PASSWORD) {
+                showMessage('Mot de passe incorrect', 'error');
+                return;
+            }
+
+            const data = {
+                action: 'addWithdrawal',
+                motif: document.getElementById('withdrawalReason').value,
+                montant: document.getElementById('withdrawalAmount').value,
+                commentaire: document.getElementById('withdrawalComment').value
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage('Retrait réussi!', 'success');
+                    closeWithdrawalModal();
+                    loadData();
+                } else {
+                    showMessage("Erreur d'enregistrement", 'error');
+                }
+            })
+            .catch(() => {
+                showMessage("Erreur d'enregistrement", 'error');
+            });
+        }
+
+        function searchTransactions() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                document.getElementById('searchResults').style.display = 'none';
+                return;
+            }
+
+            fetch(`${SCRIPT_URL}?action=search&query=${encodeURIComponent(query)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('searchResultsContent');
+                    if (data.results.length === 0) {
+                        container.innerHTML = '<p style="text-align: center; padding: 20px;">Aucun résultat trouvé</p>';
+                    } else {
+                        let html = '<table><thead><tr><th>Nom</th><th>Téléphone</th><th>Niveau</th><th>Motif</th><th>Montant</th><th>Type</th><th>Commentaire</th></tr></thead><tbody>';
+                        
+                        data.results.forEach(t => {
+                            html += `<tr>
+                                <td>${t.nom || '-'}</td>
+                                <td>${t.telephone || '-'}</td>
+                                <td>${t.niveau || '-'}</td>
+                                <td>${t.motif || '-'}</td>
+                                <td>${formatCurrency(t.montant)}</td>
+                                <td>${t.type}</td>
+                                <td>${t.commentaire || '-'}</td>
+                            </tr>`;
+                        });
+                        
+                        html += '</tbody></table>';
+                        container.innerHTML = html;
+                    }
+                    document.getElementById('searchResults').style.display = 'block';
+                })
+                .catch(() => {
+                    showMessage('Erreur lors de la recherche', 'error');
+                });
+        }
+
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
